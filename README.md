@@ -167,12 +167,16 @@ Refresh tokens rotate: every issued JWT replaces the stored `refresh_token`, so 
 | `DB_USER` | `root` | **yes** |
 | `DB_PASSWORD` | `root` | **yes** |
 | `PORT` | `8000` | no |
+| `DB_SSL` | none | no |
+| `DB_SSL_CA` | none | no |
 
 Generate a signing key with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
+
+MySQL 8's default authentication needs TLS (or a cached login) for the first password login over TCP, so set `DB_SSL=true` to connect over TLS with certificate verification, and `DB_SSL_CA` when the server uses a self-signed certificate, such as the `ca.pem` that MySQL generates. Without `DB_SSL`, production connects without TLS.
 
 ## Breaking changes
 
