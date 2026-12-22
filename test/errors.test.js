@@ -86,6 +86,37 @@ describe('Error handling', () => {
     assert.deepEqual(logged, [['plain failure']]);
   });
 
+  it('answers 500 when the status is not a client error status', () => {
+    const notFound = fakeResponse();
+    errorHandler(Object.assign(new Error('bad gateway'), { status: 502 }), {}, notFound, () => {});
+    assert.equal(notFound.statusCode, 500);
+
+    const fractional = fakeResponse();
+    errorHandler(Object.assign(new Error('odd'), { status: 450.5 }), {}, fractional, () => {});
+    assert.equal(fractional.statusCode, 500);
+    assert.deepEqual(fractional.body, { error: 'Internal server error' });
+  });
+
+  it('answers a malformed JSON body with 400, not 500', async () => {
+    const res = await request(app)
+      .post('/auth')
+      .set('Content-Type', 'application/json')
+      .send('{"username": ')
+      .expect(400);
+
+    assert.deepEqual(res.body, { error: 'Bad Request' });
+    assert.lengthOf(logged, 0);
+  });
+
+  it('reads the status from statusCode when status is missing', () => {
+    const res = fakeResponse();
+
+    errorHandler(Object.assign(new Error('gone'), { statusCode: 410 }), {}, res, () => {});
+
+    assert.equal(res.statusCode, 410);
+    assert.deepEqual(res.body, { error: 'Gone' });
+  });
+
   it('answers a schema violation with 400 and the details', async () => {
     const res = await request(app)
       .post('/users')
@@ -105,6 +136,13 @@ describe('Error handling', () => {
       .set('Authorization', 'Bearer not-a-token')
       .expect(401);
     assert.deepEqual(invalid.body, { error: 'Invalid or missing token' });
+  });
+
+  it('answers a route parameter that does not decode with 400', async () => {
+    const res = await request(app).get('/users/%E0%A4%A').expect(400);
+
+    assert.deepEqual(res.body, { error: 'Bad Request' });
+    assert.lengthOf(logged, 0);
   });
 
   it('hands the error to Express when the response has already started', () => {
