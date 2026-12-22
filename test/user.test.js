@@ -158,6 +158,15 @@ describe('User', () => {
         .expect(400);
     });
 
+    ['1e2', '0x10', '0'].forEach((id) => {
+      it(`rejects ${id} as an id with 400`, async () => {
+        await request(app)
+          .get(`/users/${id}`)
+          .set('Authorization', `Bearer ${vaderToken}`)
+          .expect(400);
+      });
+    });
+
     it('returns 404 for an unknown id', async () => {
       await request(app)
         .get('/users/99999')

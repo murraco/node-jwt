@@ -26,16 +26,17 @@ function respondIfUsernameTaken(e, res) {
   throw e;
 }
 
-async function load(req, res, next) {
-  const userId = Number(req.params.userId);
+// Plain decimal digits only: Number() would also read '1e2' as 100 and '0x10' as 16.
+const USER_ID = /^[1-9]\d*$/;
 
-  // :userId reaches the DB layer directly, so reject anything that is not a positive
-  // integer before Sequelize tries to coerce it.
-  if (!Number.isInteger(userId) || userId < 1) {
+async function load(req, res, next) {
+  const { userId } = req.params;
+
+  if (!USER_ID.test(userId)) {
     return res.status(400).json({ error: 'Invalid user id' });
   }
 
-  const user = await User.findByPk(userId);
+  const user = await User.findByPk(Number(userId));
 
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
