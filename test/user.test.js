@@ -91,8 +91,7 @@ describe('User', () => {
       await request(app).get('/users').expect(401);
     });
 
-    // The old committed secret must be worthless now that it comes from the environment.
-    it('rejects a token forged with the old hardcoded secret', async () => {
+    it('rejects a token signed with a key other than JWT_SECRET', async () => {
       const forged = jwt.sign({ id: vader.id }, '$eCrEt', { expiresIn: '2 hours' });
 
       await request(app)
@@ -208,8 +207,7 @@ describe('User', () => {
       assert.equal(alf.username, 'Alf The Alien');
     });
 
-    // IDOR: load() resolves any :userId, so without an ownership guard Vader's token
-    // was enough to rewrite Alf's account.
+    // Without the ownership guard, any valid token could rewrite another user's account.
     it("refuses to update another user's account with 403", async () => {
       await request(app)
         .put(`/users/${alf.id}`)
@@ -221,7 +219,7 @@ describe('User', () => {
       assert.equal(alf.username, 'Alf The Alien');
     });
 
-    // Mass assignment: req.dbUser.update(req.body) accepted any column at all.
+    // Mass assignment: only username may change.
     it('refuses a body carrying a password and leaves the password unchanged', async () => {
       await request(app)
         .put(`/users/${alf.id}`)

@@ -28,9 +28,7 @@ const User = sequelize.define('User', {
       args: true,
       msg: 'Odds are really against you',
     },
-    // Sequelize.UUIDV1 is a generator, evaluated per row. Calling uuidv1() here would
-    // instead freeze a single value at module load, handing every row the same default
-    // and making the unique constraint fire on the second insert.
+    // A generator, evaluated per row: calling uuidv1() here would fix one value at load time.
     defaultValue: Sequelize.UUIDV1,
   },
 }, { underscored: true });

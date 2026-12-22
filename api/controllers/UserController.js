@@ -2,9 +2,8 @@ const { UniqueConstraintError } = require('sequelize');
 
 const User = require('../models/User');
 
-// Fields a client is allowed to change on an existing user. Anything else in the body is
-// ignored. Passing req.body straight to update() let a caller set their own password
-// hash, id, or refresh_token -- a full account takeover primitive.
+// Only these fields may change: passing req.body to update() would let a caller overwrite
+// their password hash, id or refresh_token.
 const UPDATABLE_FIELDS = ['username'];
 
 function pick(source, fields) {
@@ -46,9 +45,8 @@ async function load(req, res, next) {
   return next();
 }
 
-// Any route that mutates a user must sit behind this. express-jwt 8 puts the verified
-// payload on req.auth (it was req.user up to express-jwt 6), so reading req.user here
-// would silently yield undefined and let the check pass for everyone.
+// Routes that change a user sit behind this. express-jwt puts the token payload on req.auth,
+// not on req.user.
 function requireOwnership(req, res, next) {
   if (!req.auth || req.auth.id !== req.dbUser.id) {
     return res.status(403).json({ error: 'Forbidden' });

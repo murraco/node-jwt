@@ -10,7 +10,6 @@ const router = express.Router();
 const secret = config.jwt.jwtSecret;
 const algorithms = ['HS256'];
 
-// express-jwt 8 is a named export and stores the verified payload on req.auth.
 const requireJWT = expressjwt({ secret, algorithms });
 
 router

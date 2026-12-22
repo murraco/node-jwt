@@ -1,8 +1,7 @@
 const fs = require('fs');
 
-// Production reads every secret from the environment and refuses to boot without them.
-// A missing value here is a deployment error, not something to paper over with a default:
-// falling back to a committed secret is what lets anyone forge a valid token.
+// A missing value is a deployment error, not something to paper over with a default:
+// a committed fallback secret would let anyone forge a valid token.
 function required(name) {
   const value = process.env[name];
 

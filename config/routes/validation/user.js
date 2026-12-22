@@ -19,9 +19,8 @@ module.exports = {
     }),
   },
 
-  // Only username is accepted. Joi rejects unknown keys by default, so a body carrying
-  // password, id or refresh_token is a 400 here before it ever reaches the controller
-  // whitelist -- the two checks are deliberately redundant.
+  // Only username may change. Joi rejects unknown keys, and the controller whitelist repeats
+  // the check on purpose.
   update: {
     body: Joi.object({
       username,

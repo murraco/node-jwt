@@ -2,7 +2,6 @@ const Sequelize = require('sequelize');
 
 const config = require('./env');
 
-// Set up the config
 const sequelize = new Sequelize(
   config.mysql.database,
   config.mysql.username,
@@ -12,7 +11,7 @@ const sequelize = new Sequelize(
     port: config.mysql.port,
     dialect: 'mysql',
     dialectOptions: config.mysql.dialectOptions,
-    logging: false, // Disable logging
+    logging: false,
   },
 );
 

@@ -31,7 +31,7 @@ async function generateJWT(req, res, next) {
   const jwtData = { expiresIn: config.jwt.jwtDuration };
 
   req.token = jwt.sign(jwtPayload, jwtSecret, jwtData);
-  // Sets a new refresh_token every time the jwt is generated
+  // Rotating the refresh token on every JWT makes each one single-use.
   await req.dbUser.update({ refresh_token: uuidv1() });
 
   return next();

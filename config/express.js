@@ -24,10 +24,8 @@ app.use((req, res, next) => {
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// body-parser 2.x leaves req.body as undefined for a request with no body, instead of
-// defaulting it to {} like 1.x did. express-validation only checks req.body against a
-// schema when it's truthy, so an undefined body skips validation entirely and reaches
-// the controllers, which all assume req.body is an object.
+// body-parser 2 leaves req.body undefined when a request has no body, and express-validation
+// skips a falsy body, so the controllers get an empty object instead.
 app.use((req, res, next) => {
   if (req.body === undefined) {
     req.body = {};
@@ -35,7 +33,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Mount all routes on / path
 app.use('/', routes);
 
 app.use((req, res, next) => next(httpError(404)));

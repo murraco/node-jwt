@@ -36,10 +36,8 @@ describe('Auth', () => {
         .expect(401);
     });
 
-    // Breaking change: credentials used to be read from req.query, which wrote the
-    // password into every access log. A query-string login must now fail outright
-    // rather than quietly keep working.
-    it('no longer accepts credentials in the query string', async () => {
+    // Query strings end up in access logs, so credentials are read from the body only.
+    it('rejects credentials in the query string with 400', async () => {
       await request(app)
         .post('/auth?username=Alf&password=sunrise-42')
         .expect(400);
