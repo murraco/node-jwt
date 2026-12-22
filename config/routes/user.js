@@ -15,7 +15,7 @@ const requireJWT = expressjwt({ secret, algorithms });
 
 router
   .route('/')
-  .get(requireJWT, userCtrl.list)
+  .get(requireJWT, validate(userValidation.list, { keyByField: true }), userCtrl.list)
   .post(validate(userValidation.create, { keyByField: true }), userCtrl.create);
 
 router

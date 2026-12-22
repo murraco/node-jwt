@@ -38,6 +38,42 @@ describe('User', () => {
       assert.hasAllKeys(res.body[0], ['id', 'username', 'created_at', 'updated_at']);
     });
 
+    it('pages the list with limit and offset', async () => {
+      const limited = await request(app)
+        .get('/users?limit=1')
+        .set('Authorization', `Bearer ${vaderToken}`)
+        .expect(200);
+      assert.lengthOf(limited.body, 1);
+
+      const skipped = await request(app)
+        .get('/users?offset=1')
+        .set('Authorization', `Bearer ${vaderToken}`)
+        .expect(200);
+      assert.lengthOf(skipped.body, 1);
+
+      const past = await request(app)
+        .get('/users?offset=2&limit=100')
+        .set('Authorization', `Bearer ${vaderToken}`)
+        .expect(200);
+      assert.lengthOf(past.body, 0);
+    });
+
+    ['limit=-1', 'limit=0', 'limit=101', 'limit=1.5', 'limit=abc', 'limit=', 'limit=1&limit=2',
+      'offset=-5', 'offset=1.5', 'offset=abc'].forEach((query) => {
+      it(`rejects ?${query} with 400`, async () => {
+        const res = await request(app)
+          .get(`/users?${query}`)
+          .set('Authorization', `Bearer ${vaderToken}`)
+          .expect(400);
+
+        assert.equal(res.body.error, 'Validation failed');
+      });
+    });
+
+    it('checks the token before the query', async () => {
+      await request(app).get('/users?limit=-1').expect(401);
+    });
+
     it('rejects an unauthenticated caller with 401', async () => {
       await request(app).get('/users').expect(401);
     });

@@ -88,8 +88,8 @@ async function list(req, res) {
   const { offset = 0, limit = 50 } = req.query;
 
   const users = await User.findAll({
-    offset: parseInt(offset, 10) || 0,
-    limit: parseInt(limit, 10) || 50,
+    offset: Number(offset),
+    limit: Number(limit),
     attributes: { exclude: ['password', 'refresh_token'] },
   });
 
