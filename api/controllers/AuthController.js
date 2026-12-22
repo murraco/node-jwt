@@ -6,21 +6,19 @@ const User = require('../models/User');
 
 // Credentials arrive in the request body, never the query string. Query strings are
 // written to access logs, browser history and proxy logs in plaintext.
-function authenticate(req, res, next) {
-  User.findOne({
+async function authenticate(req, res, next) {
+  const user = await User.findOne({
     where: {
       username: req.body.username,
     },
-  }).then((user) => {
-    if (user && user.comparePassword(req.body.password)) {
-      req.dbUser = user;
-      next();
-    } else {
-      res.status(401).json({ error: 'Wrong username or password' });
-    }
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
   });
+
+  if (user && user.comparePassword(req.body.password)) {
+    req.dbUser = user;
+    return next();
+  }
+
+  return res.status(401).json({ error: 'Wrong username or password' });
 }
 
 async function generateJWT(req, res, next) {
@@ -28,37 +26,31 @@ async function generateJWT(req, res, next) {
     return next();
   }
 
-  try {
-    const jwtPayload = { id: req.dbUser.id };
-    const { jwtSecret } = config.jwt;
-    const jwtData = { expiresIn: config.jwt.jwtDuration };
+  const jwtPayload = { id: req.dbUser.id };
+  const { jwtSecret } = config.jwt;
+  const jwtData = { expiresIn: config.jwt.jwtDuration };
 
-    req.token = jwt.sign(jwtPayload, jwtSecret, jwtData);
-    // Sets a new refresh_token every time the jwt is generated
-    await req.dbUser.update({ refresh_token: uuidv1() });
+  req.token = jwt.sign(jwtPayload, jwtSecret, jwtData);
+  // Sets a new refresh_token every time the jwt is generated
+  await req.dbUser.update({ refresh_token: uuidv1() });
 
-    return next();
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
-  }
+  return next();
 }
 
-function refreshJWT(req, res, next) {
-  User.findOne({
+async function refreshJWT(req, res, next) {
+  const user = await User.findOne({
     where: {
       username: req.body.username,
       refresh_token: req.body.refresh_token,
     },
-  }).then((user) => {
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid username or refresh_token' });
-    }
-
-    req.dbUser = user;
-    return next();
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
   });
+
+  if (!user) {
+    return res.status(401).json({ error: 'Invalid username or refresh_token' });
+  }
+
+  req.dbUser = user;
+  return next();
 }
 
 function returnJWT(req, res) {

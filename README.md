@@ -36,6 +36,9 @@ node-jwt/
 │   │   ├── production.js
 │   │   └── test.js
 │   │
+│   ├── middleware/
+│   │   └── errorHandler.js
+│   │
 │   ├── routes/
 │   │   ├── validation/
 │   │   │   ├── auth.js
@@ -53,6 +56,7 @@ node-jwt/
 │   ├── auth.test.js
 │   ├── config.test.js
 │   ├── env.test.js
+│   ├── errors.test.js
 │   └── user.test.js
 │
 ├── .env.example                  * Template for local configuration

@@ -14,7 +14,7 @@ function pick(source, fields) {
   }, {});
 }
 
-function load(req, res, next, id) {
+async function load(req, res, next, id) {
   const userId = Number(id);
 
   // :userId reaches the DB layer directly, so reject anything that is not a positive
@@ -23,16 +23,14 @@ function load(req, res, next, id) {
     return res.status(400).json({ error: 'Invalid user id' });
   }
 
-  return User.findByPk(userId).then((user) => {
-    if (!user) {
-      res.status(404).json({ error: 'User not found' });
-    } else {
-      req.dbUser = user;
-      next();
-    }
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
-  });
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  req.dbUser = user;
+  return next();
 }
 
 // Any route that mutates a user must sit behind this. express-jwt 8 puts the verified
@@ -50,39 +48,32 @@ function get(req, res) {
   return res.status(200).json(req.dbUser.toPublicJSON());
 }
 
-function create(req, res) {
-  User.create({
+async function create(req, res) {
+  const newUser = await User.create({
     username: req.body.username,
     password: req.body.password,
-  }).then((newUser) => {
-    // The `attributes` option does nothing on create(), so the old code serialised the
-    // whole row -- bcrypt hash and refresh_token included -- into the 201 response.
-    res.status(201).json(newUser.toPublicJSON());
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
   });
+
+  // create() ignores the `attributes` option, so toPublicJSON keeps the bcrypt hash and
+  // refresh_token out of the response.
+  return res.status(201).json(newUser.toPublicJSON());
 }
 
-function update(req, res) {
-  req.dbUser.update(pick(req.body, UPDATABLE_FIELDS)).then(() => {
-    res.sendStatus(201);
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
-  });
+async function update(req, res) {
+  await req.dbUser.update(pick(req.body, UPDATABLE_FIELDS));
+  return res.sendStatus(201);
 }
 
-function list(req, res) {
+async function list(req, res) {
   const { offset = 0, limit = 50 } = req.query;
 
-  User.findAll({
+  const users = await User.findAll({
     offset: parseInt(offset, 10) || 0,
     limit: parseInt(limit, 10) || 50,
     attributes: { exclude: ['password', 'refresh_token'] },
-  }).then((users) => {
-    res.status(200).json(users);
-  }).catch((e) => {
-    res.status(500).json({ error: e.message });
   });
+
+  return res.status(200).json(users);
 }
 
 async function remove(req, res) {
