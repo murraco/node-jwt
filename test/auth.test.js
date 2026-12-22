@@ -71,4 +71,16 @@ describe('Auth', () => {
         .expect(401);
     });
   });
+
+  describe('form-encoded bodies', () => {
+    it('accepts credentials sent as a form', async () => {
+      const res = await request(app)
+        .post('/auth')
+        .type('form')
+        .send({ username: 'Alf', password: '1234' })
+        .expect(201);
+
+      assert.isString(res.body.token);
+    });
+  });
 });

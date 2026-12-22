@@ -178,8 +178,8 @@ If you are upgrading from an older clone, three things changed:
 
 1. **Credentials moved from the query string to the request body.** `POST /auth` and
    `POST /users` used to read `?username=…&password=…`. Query strings are recorded in
-   access logs, proxy logs and browser history, so passwords are now read from the JSON
-   body only. A query-string login returns `400`.
+   access logs, proxy logs and browser history, so passwords are now read from the
+   request body only (JSON or form-encoded). A query-string login returns `400`.
 2. **Configuration moved to environment variables.** `config/env/*.js` no longer contains
    a committed secret. Copy `.env.example` and supply your own. In production the app
    **throws on startup** if `JWT_SECRET`, `DB_USER` or `DB_PASSWORD` is missing.
