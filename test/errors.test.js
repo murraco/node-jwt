@@ -145,6 +145,20 @@ describe('Error handling', () => {
     assert.lengthOf(logged, 0);
   });
 
+  it('answers a path with no route parameter that does not decode with 400', async () => {
+    const res = await request(app).get('/%E0%A4%A').expect(400);
+
+    assert.deepEqual(res.body, { error: 'Bad Request' });
+    assert.lengthOf(logged, 0);
+  });
+
+  it('answers an unknown route with a JSON 404', async () => {
+    const res = await request(app).get('/no-such-route').expect(404);
+
+    assert.deepEqual(res.body, { error: 'Not Found' });
+    assert.lengthOf(logged, 0);
+  });
+
   it('hands the error to Express when the response has already started', () => {
     const failure = new Error('late failure');
     const res = fakeResponse({ headersSent: true });
