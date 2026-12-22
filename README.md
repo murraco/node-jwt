@@ -188,7 +188,6 @@ it was public in this repository's history. Rotating it invalidates all issued t
 - Report issues
 - Open pull request with improvements
 - Spread the word
-- Reach out to me directly at <mauriurraco@gmail.com>
 
 ## License
 

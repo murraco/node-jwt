@@ -1,9 +1,16 @@
 {
   "name": "node-jwt",
   "version": "1.0.0",
-  "description": "Node JWT",
-  "author": "Mauricio Urraco <mauriurraco@gmail.com>",
-  "homepage": "https://github.com/murraco/",
+  "description": "JWT authentication service with refresh tokens, built with Node.js, Express and Sequelize",
+  "author": "Mauricio Urraco",
+  "homepage": "https://github.com/murraco/node-jwt#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/murraco/node-jwt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/murraco/node-jwt/issues"
+  },
   "license": "MIT",
   "main": "index.js",
   "engines": {
