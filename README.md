@@ -46,11 +46,13 @@ node-jwt/
 │   │   └── user.js
 │   │
 │   ├── express.js
+│   ├── load-env.js
 │   └── sequelize.js
 │
 ├── test/
 │   ├── auth.test.js
 │   ├── config.test.js
+│   ├── env.test.js
 │   └── user.test.js
 │
 ├── .env.example                  * Template for local configuration
@@ -68,7 +70,7 @@ node-jwt/
 
 ```bash
 git clone https://github.com/murraco/node-jwt && cd node-jwt
-cp .env.example .env          # then fill in JWT_SECRET, DB_USER, DB_PASSWORD
+cp .env.example .env
 npm ci
 ```
 
@@ -146,7 +148,7 @@ Refresh tokens rotate: every issued JWT replaces the stored `refresh_token`, so 
 
 ## Configuration
 
-Every value is read from the environment — see `.env.example`.
+`npm start` and `npm run dev` read `.env` when it exists; a variable that is already set in the environment wins. See [`.env.example`](.env.example).
 
 | Variable | Default (dev/test) | Required in production |
 |---|---|---|

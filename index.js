@@ -1,3 +1,6 @@
+// Must run before ./config/express: the environment config is chosen when it loads.
+require('./config/load-env')();
+
 const app = require('./config/express');
 
 const User = require('./api/models/User');
