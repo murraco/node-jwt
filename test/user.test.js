@@ -58,6 +58,19 @@ describe('User', () => {
       assert.lengthOf(past.body, 0);
     });
 
+    it('lists users in id order so that pages do not overlap', async () => {
+      const first = await request(app)
+        .get('/users?limit=1&offset=0')
+        .set('Authorization', `Bearer ${vaderToken}`)
+        .expect(200);
+      const second = await request(app)
+        .get('/users?limit=1&offset=1')
+        .set('Authorization', `Bearer ${vaderToken}`)
+        .expect(200);
+
+      assert.deepEqual([first.body[0].id, second.body[0].id], [vader.id, alf.id]);
+    });
+
     ['limit=-1', 'limit=0', 'limit=101', 'limit=1.5', 'limit=abc', 'limit=', 'limit=1&limit=2',
       'offset=-5', 'offset=1.5', 'offset=abc'].forEach((query) => {
       it(`rejects ?${query} with 400`, async () => {

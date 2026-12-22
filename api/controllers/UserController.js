@@ -90,6 +90,7 @@ async function list(req, res) {
   const users = await User.findAll({
     offset: Number(offset),
     limit: Number(limit),
+    order: [['id', 'ASC']],
     attributes: { exclude: ['password', 'refresh_token'] },
   });
 
