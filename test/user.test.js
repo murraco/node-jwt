@@ -72,6 +72,15 @@ describe('User', () => {
       assert.notProperty(res.body, 'refresh_token');
     });
 
+    it('rejects a username that is already taken with 409', async () => {
+      const res = await request(app)
+        .post('/users')
+        .send({ username: 'Homer J. Simpson', password: '1234' })
+        .expect(409);
+
+      assert.deepEqual(res.body, { error: 'Username already exists' });
+    });
+
     it('rejects a username that violates the schema', async () => {
       await request(app)
         .post('/users')
@@ -113,6 +122,17 @@ describe('User', () => {
         .set('Authorization', `Bearer ${alfToken}`)
         .send({ username: 'Alf The Alien' })
         .expect(201);
+
+      await alf.reload();
+      assert.equal(alf.username, 'Alf The Alien');
+    });
+
+    it('refuses to rename a user to a username that is taken with 409', async () => {
+      await request(app)
+        .put(`/users/${alf.id}`)
+        .set('Authorization', `Bearer ${alfToken}`)
+        .send({ username: 'Darth Vader' })
+        .expect(409);
 
       await alf.reload();
       assert.equal(alf.username, 'Alf The Alien');

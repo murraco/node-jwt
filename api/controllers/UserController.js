@@ -1,3 +1,5 @@
+const { UniqueConstraintError } = require('sequelize');
+
 const User = require('../models/User');
 
 // Fields a client is allowed to change on an existing user. Anything else in the body is
@@ -12,6 +14,16 @@ function pick(source, fields) {
     }
     return acc;
   }, {});
+}
+
+// The username column is unique, so a taken name comes back from the database as a
+// constraint error. That also covers two requests racing for the same name.
+function respondIfUsernameTaken(e, res) {
+  if (e instanceof UniqueConstraintError && e.errors.some((item) => item.path === 'username')) {
+    return res.status(409).json({ error: 'Username already exists' });
+  }
+
+  throw e;
 }
 
 async function load(req, res, next, id) {
@@ -49,19 +61,27 @@ function get(req, res) {
 }
 
 async function create(req, res) {
-  const newUser = await User.create({
-    username: req.body.username,
-    password: req.body.password,
-  });
+  try {
+    const newUser = await User.create({
+      username: req.body.username,
+      password: req.body.password,
+    });
 
-  // create() ignores the `attributes` option, so toPublicJSON keeps the bcrypt hash and
-  // refresh_token out of the response.
-  return res.status(201).json(newUser.toPublicJSON());
+    // create() ignores the `attributes` option, so toPublicJSON keeps the bcrypt hash and
+    // refresh_token out of the response.
+    return res.status(201).json(newUser.toPublicJSON());
+  } catch (e) {
+    return respondIfUsernameTaken(e, res);
+  }
 }
 
 async function update(req, res) {
-  await req.dbUser.update(pick(req.body, UPDATABLE_FIELDS));
-  return res.sendStatus(201);
+  try {
+    await req.dbUser.update(pick(req.body, UPDATABLE_FIELDS));
+    return res.sendStatus(201);
+  } catch (e) {
+    return respondIfUsernameTaken(e, res);
+  }
 }
 
 async function list(req, res) {
