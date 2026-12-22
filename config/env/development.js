@@ -1,6 +1,3 @@
-// Development defaults are intentionally permissive so a fresh clone runs with no setup.
-// Never rely on them outside development -- see production.js, which refuses to start
-// unless the secrets are supplied through the environment.
 module.exports = {
   mysql: {
     host: process.env.DB_HOST || 'localhost',
@@ -8,6 +5,8 @@ module.exports = {
     database: process.env.DB_NAME || 'jwt_dev',
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || 'root',
+    // A fresh MySQL 8 server needs this for the first password login over TCP.
+    dialectOptions: { allowPublicKeyRetrieval: true },
   },
   jwt: {
     jwtSecret: process.env.JWT_SECRET || 'insecure-development-only-secret',

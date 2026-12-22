@@ -7,6 +7,7 @@ module.exports = {
     database: process.env.DB_NAME || 'jwt_test',
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || 'root',
+    dialectOptions: { allowPublicKeyRetrieval: true },
   },
   jwt: {
     jwtSecret: process.env.JWT_SECRET || 'insecure-test-only-secret',

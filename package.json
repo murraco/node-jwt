@@ -23,7 +23,7 @@
     "express-validation": "^4.1.1",
     "joi": "^17.13.8",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.24.5",
+    "mysql2": "^3.27.0",
     "sequelize": "^6.37.8",
     "uuid": "^14.0.2"
   },

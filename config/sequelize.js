@@ -11,6 +11,7 @@ const sequelize = new Sequelize(
     host: config.mysql.host,
     port: config.mysql.port,
     dialect: 'mysql',
+    dialectOptions: config.mysql.dialectOptions,
     logging: false, // Disable logging
   },
 );

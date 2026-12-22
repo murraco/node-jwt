@@ -50,6 +50,7 @@ node-jwt/
 │
 ├── test/
 │   ├── auth.test.js
+│   ├── config.test.js
 │   └── user.test.js
 │
 ├── .env.example                  * Template for local configuration
