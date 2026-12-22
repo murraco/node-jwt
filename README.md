@@ -42,6 +42,7 @@ node-jwt/
 │   ├── routes/
 │   │   ├── validation/
 │   │   │   ├── auth.js
+│   │   │   ├── fields.js
 │   │   │   └── user.js
 │   │   │
 │   │   ├── auth.js
@@ -57,6 +58,7 @@ node-jwt/
 │   ├── config.test.js
 │   ├── env.test.js
 │   ├── errors.test.js
+│   ├── password.test.js
 │   ├── timestamps.test.js
 │   └── user.test.js
 │
@@ -120,7 +122,7 @@ Register a user:
 ```bash
 curl -X POST http://localhost:8000/users \
   -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"admin1"}'
+  -d '{"username":"admin","password":"admin12345"}'
 ```
 
 Sign in — returns a `token` and a `refresh_token`:
@@ -128,7 +130,7 @@ Sign in — returns a `token` and a `refresh_token`:
 ```bash
 curl -X POST http://localhost:8000/auth \
   -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"admin1"}'
+  -d '{"username":"admin","password":"admin12345"}'
 ```
 
 Use the token:

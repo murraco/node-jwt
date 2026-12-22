@@ -13,7 +13,7 @@ describe('Auth', () => {
     await User.sync({ force: true });
     await User.create({
       username: 'Alf',
-      password: '1234',
+      password: 'sunrise-42',
     });
   });
 
@@ -21,7 +21,7 @@ describe('Auth', () => {
     it('authenticates a user from the request body', async () => {
       const res = await request(app)
         .post('/auth')
-        .send({ username: 'Alf', password: '1234' })
+        .send({ username: 'Alf', password: 'sunrise-42' })
         .expect(201);
 
       assert.isString(res.body.token);
@@ -32,7 +32,7 @@ describe('Auth', () => {
     it('rejects a wrong password with 401', async () => {
       await request(app)
         .post('/auth')
-        .send({ username: 'Alf', password: 'wrong1' })
+        .send({ username: 'Alf', password: 'wrong-pass-1' })
         .expect(401);
     });
 
@@ -41,7 +41,7 @@ describe('Auth', () => {
     // rather than quietly keep working.
     it('no longer accepts credentials in the query string', async () => {
       await request(app)
-        .post('/auth?username=Alf&password=1234')
+        .post('/auth?username=Alf&password=sunrise-42')
         .expect(400);
     });
 
@@ -77,7 +77,7 @@ describe('Auth', () => {
       const res = await request(app)
         .post('/auth')
         .type('form')
-        .send({ username: 'Alf', password: '1234' })
+        .send({ username: 'Alf', password: 'sunrise-42' })
         .expect(201);
 
       assert.isString(res.body.token);

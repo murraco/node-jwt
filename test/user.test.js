@@ -20,8 +20,8 @@ describe('User', () => {
 
   before(async () => {
     await User.sync({ force: true });
-    vader = await User.create({ username: 'Darth Vader', password: '1234' });
-    alf = await User.create({ username: 'Alf', password: '1234' });
+    vader = await User.create({ username: 'Darth Vader', password: 'sunrise-42' });
+    alf = await User.create({ username: 'Alf', password: 'sunrise-42' });
     vaderToken = tokenFor(vader.id);
     alfToken = tokenFor(alf.id);
   });
@@ -106,7 +106,7 @@ describe('User', () => {
     it('creates a user from the request body', async () => {
       const res = await request(app)
         .post('/users')
-        .send({ username: 'Homer J. Simpson', password: '1234' })
+        .send({ username: 'Homer J. Simpson', password: 'sunrise-42' })
         .expect(201);
 
       assert.equal(res.body.username, 'Homer J. Simpson');
@@ -116,7 +116,7 @@ describe('User', () => {
     it('never returns the password hash or refresh_token', async () => {
       const res = await request(app)
         .post('/users')
-        .send({ username: 'Ned Flanders', password: '1234' })
+        .send({ username: 'Ned Flanders', password: 'sunrise-42' })
         .expect(201);
 
       assert.notProperty(res.body, 'password');
@@ -126,7 +126,7 @@ describe('User', () => {
     it('rejects a username that is already taken with 409', async () => {
       const res = await request(app)
         .post('/users')
-        .send({ username: 'Homer J. Simpson', password: '1234' })
+        .send({ username: 'Homer J. Simpson', password: 'sunrise-42' })
         .expect(409);
 
       assert.deepEqual(res.body, { error: 'Username already exists' });
@@ -135,7 +135,7 @@ describe('User', () => {
     it('rejects a username that violates the schema', async () => {
       await request(app)
         .post('/users')
-        .send({ username: 'no', password: '1234' })
+        .send({ username: 'no', password: 'sunrise-42' })
         .expect(400);
     });
   });
@@ -226,12 +226,12 @@ describe('User', () => {
       await request(app)
         .put(`/users/${alf.id}`)
         .set('Authorization', `Bearer ${alfToken}`)
-        .send({ username: 'Alf The Alien', password: 'evil99' })
+        .send({ username: 'Alf The Alien', password: 'evil-pass-99' })
         .expect(400);
 
       await request(app)
         .post('/auth')
-        .send({ username: 'Alf The Alien', password: '1234' })
+        .send({ username: 'Alf The Alien', password: 'sunrise-42' })
         .expect(201);
     });
 

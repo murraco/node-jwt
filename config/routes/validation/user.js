@@ -1,7 +1,6 @@
 const Joi = require('joi');
 
-const username = Joi.string().pattern(/^[\w .-]{3,30}$/).required();
-const password = Joi.string().pattern(/^[a-zA-Z0-9]{3,30}$/).required();
+const { username, password } = require('./fields');
 
 module.exports = {
 
