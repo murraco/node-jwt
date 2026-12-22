@@ -164,6 +164,12 @@ describe('User', () => {
         .set('Authorization', `Bearer ${vaderToken}`)
         .expect(404);
     });
+
+    it('checks the token before looking the user up', async () => {
+      await request(app).get('/users/99999').expect(401);
+      await request(app).get('/users/not-an-id').expect(401);
+      await request(app).get(`/users/${alf.id}`).expect(401);
+    });
   });
 
   describe('PUT /users/:userId', () => {
@@ -220,6 +226,19 @@ describe('User', () => {
         .expect(201);
     });
 
+    it('checks the token before looking the user up', async () => {
+      await request(app).put('/users/99999').send({ username: 'Ghost' }).expect(401);
+      await request(app).put(`/users/${alf.id}`).send({ username: 'Ghost' }).expect(401);
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      await request(app)
+        .put('/users/99999')
+        .set('Authorization', `Bearer ${alfToken}`)
+        .send({ username: 'Ghost' })
+        .expect(404);
+    });
+
     it('refuses a body carrying a refresh_token', async () => {
       await request(app)
         .put(`/users/${alf.id}`)
@@ -237,6 +256,20 @@ describe('User', () => {
         .expect(403);
 
       assert.isNotNull(await User.findByPk(alf.id));
+    });
+
+    it('checks the token before looking the user up', async () => {
+      await request(app).delete('/users/99999').expect(401);
+      await request(app).delete(`/users/${alf.id}`).expect(401);
+
+      assert.isNotNull(await User.findByPk(alf.id));
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      await request(app)
+        .delete('/users/99999')
+        .set('Authorization', `Bearer ${alfToken}`)
+        .expect(404);
     });
 
     it('lets a user delete their own account', async () => {

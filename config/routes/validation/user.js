@@ -30,7 +30,3 @@ module.exports = {
   },
 
 };
-
-// NOTE: there is no `load` schema. :userId is resolved by router.param, which Express runs
-// *before* any route middleware, so an express-validation params schema could never fire in
-// time. UserController.load validates the id itself instead.

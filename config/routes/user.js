@@ -20,16 +20,13 @@ router
 
 router
   .route('/:userId')
-  .get(requireJWT, userCtrl.get)
+  .all(requireJWT, userCtrl.load)
+  .get(userCtrl.get)
   .put(
-    requireJWT,
     validate(userValidation.update, { keyByField: true }),
     userCtrl.requireOwnership,
     userCtrl.update,
   )
-  .delete(requireJWT, userCtrl.requireOwnership, userCtrl.remove);
-
-/** Load user when API with userId route parameter is hit */
-router.param('userId', userCtrl.load);
+  .delete(userCtrl.requireOwnership, userCtrl.remove);
 
 module.exports = router;

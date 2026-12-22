@@ -26,8 +26,8 @@ function respondIfUsernameTaken(e, res) {
   throw e;
 }
 
-async function load(req, res, next, id) {
-  const userId = Number(id);
+async function load(req, res, next) {
+  const userId = Number(req.params.userId);
 
   // :userId reaches the DB layer directly, so reject anything that is not a positive
   // integer before Sequelize tries to coerce it.
