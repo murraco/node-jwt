@@ -93,7 +93,7 @@ async function list(req, res) {
     attributes: { exclude: ['password', 'refresh_token'] },
   });
 
-  return res.status(200).json(users);
+  return res.status(200).json(users.map((user) => user.toPublicJSON()));
 }
 
 async function remove(req, res) {

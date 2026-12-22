@@ -57,6 +57,7 @@ node-jwt/
 │   ├── config.test.js
 │   ├── env.test.js
 │   ├── errors.test.js
+│   ├── timestamps.test.js
 │   └── user.test.js
 │
 ├── .env.example                  * Template for local configuration

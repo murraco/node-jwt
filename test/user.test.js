@@ -35,6 +35,7 @@ describe('User', () => {
 
       assert.typeOf(res.body, 'array');
       assert.equal(res.body.length, 2);
+      assert.hasAllKeys(res.body[0], ['id', 'username', 'created_at', 'updated_at']);
     });
 
     it('rejects an unauthenticated caller with 401', async () => {
@@ -60,6 +61,7 @@ describe('User', () => {
         .expect(201);
 
       assert.equal(res.body.username, 'Homer J. Simpson');
+      assert.hasAllKeys(res.body, ['id', 'username', 'created_at', 'updated_at']);
     });
 
     it('never returns the password hash or refresh_token', async () => {
@@ -97,7 +99,7 @@ describe('User', () => {
         .expect(200);
 
       assert.equal(res.body.username, 'Alf');
-      assert.notProperty(res.body, 'password');
+      assert.hasAllKeys(res.body, ['id', 'username', 'created_at', 'updated_at']);
     });
 
     it('rejects a non-numeric id with 400', async () => {
@@ -125,8 +127,7 @@ describe('User', () => {
 
       assert.equal(res.body.id, alf.id);
       assert.equal(res.body.username, 'Alf The Alien');
-      assert.notProperty(res.body, 'password');
-      assert.notProperty(res.body, 'refresh_token');
+      assert.hasAllKeys(res.body, ['id', 'username', 'created_at', 'updated_at']);
 
       await alf.reload();
       assert.equal(alf.username, 'Alf The Alien');

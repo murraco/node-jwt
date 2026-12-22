@@ -45,14 +45,18 @@ User.prototype.comparePassword = function (somePassword) {
   return bcrypt.compareSync(somePassword, this.password);
 };
 
-// Everything the API is allowed to send back about a user. Anything not listed here --
-// notably password and refresh_token -- must never reach a response body.
+// MySQL DATETIME keeps whole seconds, so the API reports whole seconds too: a value read
+// back later is then identical to the one sent when the row was written.
+const wholeSeconds = (date) => new Date(Math.floor(date.getTime() / 1000) * 1000);
+
+// The only fields the API sends back: never add password or refresh_token. Sequelize names
+// the timestamps createdAt and updatedAt even with `underscored`.
 User.prototype.toPublicJSON = function () {
   return {
     id: this.id,
     username: this.username,
-    created_at: this.created_at,
-    updated_at: this.updated_at,
+    created_at: wholeSeconds(this.createdAt),
+    updated_at: wholeSeconds(this.updatedAt),
   };
 };
 
