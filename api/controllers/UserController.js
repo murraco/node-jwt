@@ -78,7 +78,7 @@ async function create(req, res) {
 async function update(req, res) {
   try {
     await req.dbUser.update(pick(req.body, UPDATABLE_FIELDS));
-    return res.sendStatus(201);
+    return res.status(200).json(req.dbUser.toPublicJSON());
   } catch (e) {
     return respondIfUsernameTaken(e, res);
   }

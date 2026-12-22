@@ -116,12 +116,17 @@ describe('User', () => {
   });
 
   describe('PUT /users/:userId', () => {
-    it('lets a user update their own username', async () => {
-      await request(app)
+    it('lets a user update their own username and returns the updated user', async () => {
+      const res = await request(app)
         .put(`/users/${alf.id}`)
         .set('Authorization', `Bearer ${alfToken}`)
         .send({ username: 'Alf The Alien' })
-        .expect(201);
+        .expect(200);
+
+      assert.equal(res.body.id, alf.id);
+      assert.equal(res.body.username, 'Alf The Alien');
+      assert.notProperty(res.body, 'password');
+      assert.notProperty(res.body, 'refresh_token');
 
       await alf.reload();
       assert.equal(alf.username, 'Alf The Alien');
