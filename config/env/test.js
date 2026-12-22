@@ -1,5 +1,4 @@
-// Test defaults mirror development but target a throwaway database, since the suite
-// runs User.sync({ force: true }) and will drop every table it touches.
+// The suite drops and recreates its tables, so it uses its own database.
 module.exports = {
   mysql: {
     host: process.env.DB_HOST || 'localhost',
