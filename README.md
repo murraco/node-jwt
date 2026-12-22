@@ -7,7 +7,7 @@ A small JWT authentication service built with Express, Sequelize and MySQL.
 ## Stack
 
 ![](https://img.shields.io/badge/node_20+-✓-blue.svg)
-![](https://img.shields.io/badge/express_4-✓-blue.svg)
+![](https://img.shields.io/badge/express_5-✓-blue.svg)
 ![](https://img.shields.io/badge/sequelize_6-✓-blue.svg)
 ![](https://img.shields.io/badge/joi-✓-blue.svg)
 ![](https://img.shields.io/badge/mocha-✓-blue.svg)
