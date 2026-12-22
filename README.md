@@ -1,177 +1,136 @@
 # Node JWT
 
+JWT authentication service with refresh tokens, built with Node.js, Express and Sequelize
+
 [![CI](https://github.com/murraco/node-jwt/actions/workflows/ci.yml/badge.svg)](https://github.com/murraco/node-jwt/actions/workflows/ci.yml)
 
-A small JWT authentication service built with Express, Sequelize and MySQL.
+A small REST API that registers users, signs them in and protects endpoints with [JSON Web Tokens](https://jwt.io/introduction). Signing in returns a signed access token and a single-use refresh token, so a client can stay signed in without keeping the password. Users live in MySQL, and request bodies and the list query are validated with Joi.
+
+## Features
+
+- Register with `POST /users` and sign in with `POST /auth`; passwords are hashed with bcrypt.
+- Passwords need at least 8 characters, any characters are allowed, and at most 72 bytes in UTF-8 (bcrypt ignores what follows).
+- Sign-in returns a JWT (HS256, valid for 2 hours by default) and a refresh token.
+- Refresh tokens are single-use: every new JWT replaces the stored one.
+- Any signed-in user can list and read users; only the owner can update or delete an account.
+- Credentials are read from the request body only (JSON or form-encoded); a query-string login returns `400`.
+- User objects never include the password hash or the refresh token.
 
 ## Stack
 
-![](https://img.shields.io/badge/node_24+-✓-blue.svg)
-![](https://img.shields.io/badge/express_5-✓-blue.svg)
-![](https://img.shields.io/badge/sequelize_6-✓-blue.svg)
-![](https://img.shields.io/badge/joi-✓-blue.svg)
-![](https://img.shields.io/badge/mocha-✓-blue.svg)
+Node.js 24+, Express 5, Sequelize 6, MySQL 8, jsonwebtoken, express-jwt, bcrypt, Joi, Mocha and Supertest. Exact versions are in [`package.json`](package.json).
 
-## Introduction (https://jwt.io)
+## Architecture
 
-I have a great introduction to JWT in one of my other repositories, click [here](https://github.com/murraco/spring-boot-jwt#introduction-httpsjwtio) to take a look!
+A request passes through the routes in `config/routes`, where express-jwt checks the token and Joi validates the input, then through a controller in `api/controllers`, which reads and writes users with the Sequelize model in `api/models`. Every error ends in the handler in `config/middleware`. The JWT is verified by signature and expiry and is never stored. The refresh token is a UUID kept in the `users` table; it is replaced whenever a JWT is issued, on sign-in or on refresh, and it does not expire on its own.
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant A as API
+  participant D as MySQL
+
+  C->>A: POST /auth with username and password
+  A->>D: store a new refresh token
+  A-->>C: JWT and refresh token
+
+  C->>A: GET /users with Bearer JWT
+  A-->>C: user list
+
+  C->>A: POST /auth/refresh with username and refresh token
+  A->>D: replace the refresh token
+  A-->>C: new JWT and new refresh token
+```
+
+| Method | Path | Auth | Body | Answers |
+|---|---|---|---|---|
+| `GET` | `/api-status` | none | none | `200` |
+| `POST` | `/users` | none | `username`, `password` | `201` and the user; `400`, `409` |
+| `GET` | `/users` | Bearer | none | `200` and a list; `400`, `401` |
+| `GET` | `/users/:userId` | Bearer | none | `200` and the user; `400`, `401`, `404` |
+| `PUT` | `/users/:userId` | Bearer, owner only | `username` | `200` and the updated user; `400`, `401`, `403`, `404`, `409` |
+| `DELETE` | `/users/:userId` | Bearer, owner only | none | `204`; `400`, `401`, `403`, `404` |
+| `POST` | `/auth` | none | `username`, `password` | `201`, `token` and `refresh_token`; `400`, `401` |
+| `POST` | `/auth/refresh` | none | `username`, `refresh_token` | `201`, `token` and `refresh_token`; `400`, `401` |
+
+`GET /users` takes `limit` (1 to 100, default 50) and `offset` (0 or more, default 0) and lists users by `id`. A user is returned as `id`, `username`, `created_at` and `updated_at`. The token is checked before the user is looked up, so a request without one answers `401` even for an id that does not exist. Errors are JSON with an `error` field, plus `details` when validation fails; an unexpected failure answers `500` with a generic message and the cause goes to the log only.
 
 ## File structure
 
-```
+```text
 node-jwt/
-│
 ├── api/
-│   ├── controllers/
-│   │   ├── AuthController.js
-│   │   └── UserController.js
-│   │
-│   └── models/
-│       └── User.js
-│
+│   ├── controllers/      # AuthController and UserController
+│   └── models/           # User model
 ├── config/
-│   ├── env/
-│   │   ├── development.js
-│   │   ├── index.js
-│   │   ├── production.js
-│   │   └── test.js
-│   │
-│   ├── middleware/
-│   │   └── errorHandler.js
-│   │
-│   ├── routes/
-│   │   ├── validation/
-│   │   │   ├── auth.js
-│   │   │   ├── fields.js
-│   │   │   └── user.js
-│   │   │
-│   │   ├── auth.js
-│   │   ├── index.js
-│   │   └── user.js
-│   │
-│   ├── express.js
-│   ├── load-env.js
-│   └── sequelize.js
-│
-├── test/
-│   ├── auth.test.js
-│   ├── config.test.js
-│   ├── env.test.js
-│   ├── errors.test.js
-│   ├── password.test.js
-│   ├── startup.test.js
-│   ├── timestamps.test.js
-│   └── user.test.js
-│
-├── .env.example                  * Template for local configuration
-├── .github/workflows/ci.yml      * Lint + tests on Node 24 and 26 against MySQL 8
-├── .gitignore                    * Example git ignore file
-├── eslint.config.js              * ESLint flat configuration file
-├── index.js                      * Entry point of our Node's app
-├── LICENSE                       * MIT License
-├── package.json                  * Defines our JavaScript dependencies
-├── package-lock.json             * Defines our exact JavaScript dependencies tree
-└── README.md                     * This file
+│   ├── env/              # development, test and production settings
+│   ├── middleware/       # JSON error handler
+│   ├── routes/           # routes and Joi schemas
+│   ├── express.js        # app setup
+│   ├── load-env.js       # reads .env
+│   └── sequelize.js      # database connection
+├── test/                 # Mocha tests, run against MySQL
+├── .github/              # CI workflow and Dependabot
+├── .env.example          # template for local configuration
+├── eslint.config.js
+├── index.js              # entry point
+└── package.json
 ```
 
 ## Quick start
 
+Requirements: Node.js 24 or later and a MySQL 8 server. Docker is the quickest way to get one.
+
 ```bash
-git clone https://github.com/murraco/node-jwt && cd node-jwt
-cp .env.example .env
+git clone https://github.com/murraco/node-jwt.git
+cd node-jwt
 npm ci
+cp .env.example .env
 ```
 
-Start MySQL and create the databases:
+Start MySQL and wait until it accepts connections:
 
 ```bash
-docker run -d -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:8
-docker exec -i $(docker ps -qf ancestor=mysql:8) mysql -uroot -proot <<'SQL'
-CREATE DATABASE IF NOT EXISTS jwt;
-CREATE DATABASE IF NOT EXISTS jwt_dev;
-CREATE DATABASE IF NOT EXISTS jwt_test;
-SQL
+docker run -d --name node-jwt-mysql -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=jwt_dev mysql:8
+until docker exec node-jwt-mysql mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; do sleep 2; done
 ```
 
-Run it:
+Run the server with `npm start`, or with `npm run dev` to restart on changes. `http://localhost:8000/api-status` should return `{"status":"ok"}`. Then register a user, sign in and call a protected endpoint:
 
 ```bash
-npm start          # node index.js
-npm run dev        # nodemon, live reload
-npm test           # mocha
-npm run lint       # eslint
-```
-
-Check it is up — `http://localhost:8000/api-status` should return `{ "status": "ok" }`.
-Set `PORT` to use a different port.
-
-## Endpoints
-
-| Method | Path | Auth | Body |
-|---|---|---|---|
-| `GET` | `/api-status` | – | – |
-| `POST` | `/users` | – | `username`, `password` |
-| `GET` | `/users` | Bearer | – |
-| `GET` | `/users/:userId` | Bearer | – |
-| `PUT` | `/users/:userId` | Bearer, owner only | `username` |
-| `DELETE` | `/users/:userId` | Bearer, owner only | – |
-| `POST` | `/auth` | – | `username`, `password` |
-| `POST` | `/auth/refresh` | – | `username`, `refresh_token` |
-
-Register a user:
-
-```bash
-curl -X POST http://localhost:8000/users \
-  -H 'Content-Type: application/json' \
+curl -X POST http://localhost:8000/users -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"admin12345"}'
-```
-
-Sign in — returns a `token` and a `refresh_token`:
-
-```bash
-curl -X POST http://localhost:8000/auth \
-  -H 'Content-Type: application/json' \
+curl -X POST http://localhost:8000/auth -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"admin12345"}'
+curl http://localhost:8000/users -H 'Authorization: Bearer <JWT>'
 ```
 
-Use the token:
+The sign-in response carries a `token` and a `refresh_token`. When the token expires, trade the refresh token for a new pair; the one you send stops working:
 
 ```bash
-curl http://localhost:8000/users -H 'Authorization: Bearer <JWT_TOKEN>'
+curl -X POST http://localhost:8000/auth/refresh -H 'Content-Type: application/json' \
+  -d '{"username":"admin","refresh_token":"<REFRESH_TOKEN>"}'
 ```
-
-```json
-[
-  {
-    "id": 1,
-    "username": "admin",
-    "created_at": "2026-07-31T21:42:01.000Z",
-    "updated_at": "2026-07-31T21:52:05.000Z"
-  }
-]
-```
-
-Refresh tokens rotate: every issued JWT replaces the stored `refresh_token`, so a given
-`refresh_token` can be redeemed exactly once.
 
 ## Configuration
 
 `npm start` and `npm run dev` read `.env` when it exists; a variable that is already set in the environment wins. See [`.env.example`](.env.example).
 
-| Variable | Default (dev/test) | Required in production |
+| Environment variable | Default | Purpose |
 |---|---|---|
-| `JWT_SECRET` | insecure placeholder | **yes** |
-| `JWT_DURATION` | `2 hours` | no |
-| `DB_HOST` | `localhost` | no |
-| `DB_PORT` | `3306` | no |
-| `DB_NAME` | `jwt_dev` / `jwt_test` | no |
-| `DB_USER` | `root` | **yes** |
-| `DB_PASSWORD` | `root` | **yes** |
-| `PORT` | `8000` | no |
-| `DB_SSL` | none | no |
-| `DB_SSL_CA` | none | no |
+| `NODE_ENV` | `development` | `development`, `test` or `production` |
+| `PORT` | `8000` | Port the server listens on |
+| `JWT_SECRET` | none; required in production | Signing key for JWTs; development and test use a placeholder |
+| `JWT_DURATION` | `2 hours` | Lifetime of a JWT |
+| `DB_HOST` | `localhost` | MySQL host |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_NAME` | `jwt_dev` | Database name; `jwt_test` when `NODE_ENV=test`, `jwt` in production |
+| `DB_USER` | `root`; required in production | MySQL user |
+| `DB_PASSWORD` | `root`; required in production | MySQL password; an empty value in development and test means no password |
+| `DB_SSL` | none | `true` connects to MySQL over TLS in production |
+| `DB_SSL_CA` | none | Path to a PEM file with the CA to trust when `DB_SSL=true` |
 
-Generate a signing key with:
+In production the app refuses to start unless `JWT_SECRET`, `DB_USER` and `DB_PASSWORD` are set. Generate a signing key with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -179,28 +138,22 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 MySQL 8's default authentication needs TLS (or a cached login) for the first password login over TCP, so set `DB_SSL=true` to connect over TLS with certificate verification, and `DB_SSL_CA` when the server uses a self-signed certificate, such as the `ca.pem` that MySQL generates. Without `DB_SSL`, production connects without TLS.
 
-## Breaking changes
+## Testing
 
-If you are upgrading from an older clone, three things changed:
+The suite runs against a real MySQL and recreates the `users` table of `jwt_test` on every run, so never point it at a database you care about. It does not read `.env`.
 
-1. **Credentials moved from the query string to the request body.** `POST /auth` and
-   `POST /users` used to read `?username=…&password=…`. Query strings are recorded in
-   access logs, proxy logs and browser history, so passwords are now read from the
-   request body only (JSON or form-encoded). A query-string login returns `400`.
-2. **Configuration moved to environment variables.** `config/env/*.js` no longer contains
-   a committed secret. Copy `.env.example` and supply your own. In production the app
-   **throws on startup** if `JWT_SECRET`, `DB_USER` or `DB_PASSWORD` is missing.
-3. **`PUT /users/:userId` only accepts `username`, and only from the account's owner.**
-   It previously wrote the entire request body to the row, and any authenticated user
-   could target any id.
+```bash
+docker exec node-jwt-mysql mysql -uroot -proot -e 'CREATE DATABASE IF NOT EXISTS jwt_test'
+npm test
+npm run lint
+```
 
-If you have an existing deployment, treat the old `$eCrEt` signing key as compromised —
-it was public in this repository's history. Rotating it invalidates all issued tokens.
+CI runs lint and the tests on Node 24 and 26 against MySQL 8 on every push and pull request to `main`.
 
 ## Contribution
 
 - Report issues
-- Open pull request with improvements
+- Open a pull request with improvements
 - Spread the word
 
 ## License
@@ -209,6 +162,4 @@ Released under the [MIT License](LICENSE).
 
 ## Support
 
-If this project helped you, consider buying me a coffee ☕️
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/murraco)
+Questions or problems? [Open an issue](https://github.com/murraco/node-jwt/issues).
