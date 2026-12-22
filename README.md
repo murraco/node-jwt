@@ -6,7 +6,7 @@ A small JWT authentication service built with Express, Sequelize and MySQL.
 
 ## Stack
 
-![](https://img.shields.io/badge/node_20+-✓-blue.svg)
+![](https://img.shields.io/badge/node_24+-✓-blue.svg)
 ![](https://img.shields.io/badge/express_5-✓-blue.svg)
 ![](https://img.shields.io/badge/sequelize_6-✓-blue.svg)
 ![](https://img.shields.io/badge/joi-✓-blue.svg)
@@ -54,7 +54,7 @@ node-jwt/
 │   └── user.test.js
 │
 ├── .env.example                  * Template for local configuration
-├── .github/workflows/ci.yml      * Lint + tests on Node 20 and 22 against MySQL 8
+├── .github/workflows/ci.yml      * Lint + tests on Node 24 and 26 against MySQL 8
 ├── .gitignore                    * Example git ignore file
 ├── eslint.config.js              * ESLint flat configuration file
 ├── index.js                      * Entry point of our Node's app
