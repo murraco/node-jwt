@@ -16,11 +16,4 @@ const sequelize = new Sequelize(
   },
 );
 
-// An unhandled rejection here takes the process down on Node 20+, so surface the real
-// connection error instead.
-sequelize.authenticate().catch((e) => {
-  const reason = (e.original && e.original.message) || e.message || e.name;
-  console.error(`Unable to connect to the database: ${reason}`);
-});
-
 module.exports = { sequelize, Sequelize };

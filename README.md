@@ -59,6 +59,7 @@ node-jwt/
 │   ├── env.test.js
 │   ├── errors.test.js
 │   ├── password.test.js
+│   ├── startup.test.js
 │   ├── timestamps.test.js
 │   └── user.test.js
 │
