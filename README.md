@@ -70,7 +70,7 @@ node-jwt/
 │   ├── load-env.js       # reads .env
 │   └── sequelize.js      # database connection
 ├── test/                 # Mocha tests, run against MySQL
-├── .github/              # CI workflow and Dependabot
+├── .github/              # CI workflow
 ├── .env.example          # template for local configuration
 ├── eslint.config.js
 ├── index.js              # entry point
