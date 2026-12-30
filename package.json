@@ -45,7 +45,7 @@
   },
   "overrides": {
     "glob": "^15.0.9",
-    "minimatch": "^11.0.21",
+    "minimatch": "^11.0.31",
     "sequelize": {
       "uuid": "$uuid"
     }
